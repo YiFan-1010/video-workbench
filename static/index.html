@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>视频合成工作台</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div class="ambient">
+  <span class="orb orb-a"></span>
+  <span class="orb orb-b"></span>
+  <span class="grid"></span>
+</div>
+
+<main class="shell" id="shell">
+  <header class="topbar enter" style="--d:0ms">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"></rect><path d="M10 8.5 16 12l-6 3.5z"></path></svg>
+      </span>
+      <div class="brand-text">
+        <h1>视频合成工作台</h1>
+        <p>拼接 · 字幕对齐 · 背景音乐</p>
+      </div>
+    </div>
+    <div class="topbar-tools">
+<button class="ghost-btn top-clean" id="manageRecordsBtn" type="button">管理记录</button>
+      <button class="ghost-btn top-clean top-clean-all" id="cleanAllBtn" type="button" title="删除全部可清理的任务记录及其成片、上传副本、字幕、音轨和缓存">清理全部</button>
+      <button class="icon-btn" id="configBtn" title="当前参数" aria-label="当前参数">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6h.09A1.7 1.7 0 0 0 10 3.04V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09A1.7 1.7 0 0 0 20.96 10H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"></path></svg>
+      </button>
+    </div>
+  </header>
+
+  <p class="server-line enter" style="--d:40ms">
+    <span class="status-dot" id="statusDot"></span>
+    <span id="statusText">连接中</span>
+    <span class="server-sep"></span>
+    <span id="serverMeta">本地服务</span>
+    <span class="server-sep"></span>
+    <span class="disk-hint" data-disk></span>
+  </p>
+
+  <section class="presets enter" id="presets" aria-label="当前合成设置" style="--d:80ms">
+    <div class="chip"><span class="chip-dot"></span><span id="chipTransitionText">加载中</span></div>
+    <div class="chip"><span class="chip-dot"></span><span id="chipSubtitleText">加载中</span></div>
+    <div class="chip"><span class="chip-dot"></span><span id="chipMusicText">加载中</span></div>
+    <div class="chip chip-quiet"><span class="chip-dot"></span><span id="chipOrderText">按文件名顺序拼接</span></div>
+  </section>
+
+  <div class="workspace-grid">
+  <section class="panel enter" id="uploadPanel" style="--d:160ms" aria-labelledby="uploadTitle">
+    <div class="panel-heading"><div><span class="section-label">01 / 素材准备</span><h2 id="uploadTitle">导入你的视频</h2></div><span class="upload-count" id="uploadCount">尚未添加素材</span></div>
+    <fieldset class="subtitle-mode" id="subtitleModes" hidden>
+      <legend>字幕来源</legend>
+      <label><input type="radio" name="subtitleMode" value="script"><span>使用台词 TXT</span></label>
+      <label><input type="radio" name="subtitleMode" value="auto" checked><span>自动识别视频对白</span></label>
+    </fieldset>
+    <label class="asr-review-option" id="asrReviewOption"><input id="reviewRecognition" type="checkbox" checked> 出片前校对识别结果</label>
+    <p class="asr-review-note" id="asrReviewNote">自动识别的文字来自语音模型，同音字和断句都可能出错，例如把「外人」认成「坏人」。保留勾选可在出片前逐句改文字和时间；取消勾选则直接出片，错字会烧进画面。</p>
+    <div class="dropzone" id="videoZone" tabindex="0" role="button" aria-label="选择视频">
+      <div class="drop-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"></path><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"></path></svg>
+      </div>
+      <div class="drop-copy">
+        <h3>将视频拖到这里</h3>
+        <p id="videoHint">或点击选择文件，至少添加 2 段</p>
+        <span class="drop-formats">按文件名中的数字排序 · 自动跳过重复文件</span>
+      </div>
+      <input type="file" id="videoInput" accept="video/*,.mkv,.ts,.mts,.m4v" multiple hidden>
+    </div>
+
+    <div class="clips" id="clips"></div>
+    <p class="skip-hint" id="skipHint" hidden></p>
+
+    <div class="aux-row">
+      <div class="aux-item" id="scriptItem" hidden><label class="aux-card" id="scriptCard" for="scriptInput" tabindex="0">
+        <span class="aux-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5z"></path><path d="M8 7h7M8 11h7M8 15h4"></path></svg></span>
+        <span class="aux-text"><strong>台词文件</strong><small id="scriptName">选择 TXT，批量时可每集一个</small></span>
+        <input type="file" id="scriptInput" accept=".txt,text/plain" multiple hidden>
+      </label><button class="aux-remove" id="clearScriptBtn" type="button" aria-label="移除台词文件" title="移除台词文件" hidden>×</button></div>
+      <div class="aux-item"><label class="aux-card" id="musicCard" for="musicInput" tabindex="0">
+        <span class="aux-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"></path><circle cx="6" cy="18" r="3"></circle><circle cx="16" cy="16" r="3"></circle></svg></span>
+        <span class="aux-text"><strong>背景音乐</strong><small id="musicName">默认 恨爱交加</small></span>
+        <input type="file" id="musicInput" accept="audio/*" hidden>
+      </label><button class="aux-remove" id="clearMusicBtn" type="button" aria-label="恢复默认背景音乐" title="恢复默认背景音乐" hidden>×</button></div>
+    </div>
+
+    <div class="script-map" id="scriptMap" hidden></div>
+
+    <p class="upload-feedback" id="uploadFeedback" role="status" hidden></p>
+    <div class="action-row">
+      <button class="primary-btn" id="startBtn" disabled>
+        <span class="btn-label">开始合成</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13m0 0-5-5m5 5-5 5"></path></svg>
+      </button>
+      <button class="mode-btn" id="batchToggle" aria-pressed="false">
+        <span class="mode-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"></rect><rect x="14" y="3" width="7" height="7" rx="2"></rect><rect x="3" y="14" width="7" height="7" rx="2"></rect><rect x="14" y="14" width="7" height="7" rx="2"></rect></svg>
+        </span>
+        <span>批量</span>
+      </button>
+      <button class="ghost-btn" id="resetBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 4v4h4"></path></svg>
+        清空素材
+      </button>
+    </div>
+
+    <div class="batch-tray" id="batchTray" hidden>
+      <div class="tray-inner">
+        <span class="tray-label">每组</span>
+        <div class="seg" id="groupSeg">
+          <button class="seg-btn" data-size="1" title="每段视频单独生成一条成片" hidden>1</button>
+          <button class="seg-btn" data-size="2">2</button>
+          <button class="seg-btn" data-size="3">3</button>
+          <button class="seg-btn active" data-size="4">4</button>
+          <button class="seg-btn" data-size="5">5</button>
+          <button class="seg-btn" data-size="6">6</button>
+        </div>
+        <span class="tray-label">段</span>
+        <span class="tray-count" id="batchHint">共 0 组</span>
+      </div>
+      <details class="batch-plan" id="batchPlan" hidden>
+        <summary>查看每组素材顺序</summary>
+        <ol id="batchPlanList"></ol>
+      </details>
+    </div>
+    <section class="compact-progress progress-panel" id="progressPanel" hidden>
+    <div class="progress-head">
+      <div class="spinner" id="spinner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"></path></svg></div>
+      <div class="progress-copy">
+        <h2 id="stageText">准备中</h2>
+        <p id="sourceText">字幕来源 转录识别</p>
+      </div>
+      <span class="progress-pct" id="pctText">0%</span>
+    </div>
+    <div class="bar" role="progressbar" aria-label="合成进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="bar-fill" id="barFill"></span></div>
+    <p class="connection-notice" id="processingNotice" role="status" hidden><span>连接中断，正在重新获取进度…</span><button class="text-btn" id="processingRetry" type="button">立即重连</button></p>
+    <ol class="steps" id="steps">
+      <li data-step="探测素材">探测素材</li>
+      <li data-step="拼接视频">拼接视频</li>
+      <li data-step="生成字幕时间轴">字幕对齐</li>
+      <li data-step="烧录字幕">烧录字幕</li>
+      <li data-step="混入背景音乐">混入背景音乐</li>
+    </ol>
+  </section>
+  <section class="compact-progress batch-panel" id="batchPanel" hidden>
+    <div class="batch-head">
+      <div>
+        <h2>批量合成</h2>
+        <p id="batchMeta">已建 0 组</p>
+      </div>
+      <div class="batch-stats" id="batchStats"></div>
+    </div>
+    <details class="batch-details"><summary>分组进度</summary><div class="batch-list" id="batchList"></div></details>
+    <div class="batch-actions"><button class="bg-act" id="batchRecordsBtn" type="button">查看处理记录</button>
+
+      <button class="ghost-btn" id="batchRefresh">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 4v4h4"></path></svg>
+        刷新
+      </button>
+    </div>
+
+  </section>
+</section>
+
+
+
+
+
+  <section class="panel review-panel" id="reviewPanel" hidden>
+    <div class="review-head">
+      <span class="review-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M10.3 3.8 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0z"></path></svg></span>
+      <div class="review-copy">
+        <h2>校对字幕</h2>
+        <p id="reviewMeta">时间轴已生成 请核对后出片</p>
+      </div>
+      <button class="ghost-btn" id="reviewCloseBtn" type="button">收起校对</button>
+    </div>
+    <div class="review-summary" id="reviewSummary"></div>
+    <div class="review-alerts" id="reviewAlerts"></div>
+    <div class="review-toolbar">
+      <label class="review-search" for="cueSearch">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+        <input id="cueSearch" type="search" placeholder="搜索字幕文字" autocomplete="off">
+      </label>
+      <button class="seg-toggle" id="cueOnlyIssues" type="button" aria-pressed="false">只看问题</button>
+      <button class="seg-toggle cue-add" id="cueAdd" type="button" title="在当前播放位置新增一条字幕，可手动填写文字与时间">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+        新增字幕
+      </button>
+      <div class="bulk-row" id="bulkRow">
+        <span class="bulk-label">整体偏移</span>
+        <button class="bulk-btn" data-shift="-0.1" title="全部字幕提前 0.1 秒">−0.1s</button>
+        <button class="bulk-btn" data-shift="-0.5" title="全部字幕提前 0.5 秒">−0.5s</button>
+        <button class="bulk-btn" data-shift="0.1" title="全部字幕推迟 0.1 秒">+0.1s</button>
+        <button class="bulk-btn" data-shift="0.5" title="全部字幕推迟 0.5 秒">+0.5s</button>
+        <button class="bulk-btn bulk-reset" id="bulkReset" title="撤销所有偏移">复位</button>
+      </div>
+    </div>
+    <div class="review-body">
+      <aside class="review-stage" id="reviewStage">
+        <div class="stage-frame" id="reviewFrame">
+          <video id="reviewVideo" playsinline preload="metadata" aria-label="校对用原片预览"></video>
+          <div class="stage-sub" id="reviewSub" aria-hidden="true"></div>
+          <span class="stage-glyph" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 5.6v12.8a.9.9 0 0 0 1.37.77l10.2-6.4a.9.9 0 0 0 0-1.54L9.87 4.83a.9.9 0 0 0-1.37.77z"></path></svg>
+          </span>
+          <div class="stage-fallback" id="reviewStageFallback" hidden>
+            <p>中间文件已清理，无法试听原片</p>
+            <span>请对照已下载的成片核对文字与时间</span>
+          </div>
+        </div>
+        <div class="stage-seek-row">
+          <input type="range" class="stage-seek" id="reviewSeek" min="0" max="100" step="0.01" value="0" aria-label="拖动定位视频进度" disabled>
+          <span class="stage-duration" id="reviewDuration">0:00.00</span>
+        </div>
+        <div class="stage-bar">
+          <button class="stage-toggle" id="reviewToggle" type="button" aria-pressed="false" aria-label="播放" title="播放 / 暂停（空格）" disabled>
+            <span class="toggle-ico" aria-hidden="true">
+              <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 5.6v12.8a.9.9 0 0 0 1.37.77l10.2-6.4a.9.9 0 0 0 0-1.54L9.87 4.83a.9.9 0 0 0-1.37.77z"></path></svg>
+              <svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="5" width="3.6" height="14" rx="1.2"></rect><rect x="13.4" y="5" width="3.6" height="14" rx="1.2"></rect></svg>
+            </span>
+            <span class="toggle-label" id="reviewToggleLabel">播放</span>
+          </button>
+          <span class="stage-clock" id="reviewClock">0:00.00</span>
+          <button class="bg-act" id="reviewPlayCue" type="button">播放本句</button>
+          <label class="stage-loop" title="只对「播放本句」生效，连续播放不会循环"><input type="checkbox" id="reviewLoop" checked> 循环本句</label>
+          <div class="stage-speed" role="group" aria-label="播放速度">
+            <button class="speed-btn" type="button" data-rate="0.5" aria-pressed="false">0.5×</button>
+            <button class="speed-btn is-on" type="button" data-rate="1" aria-pressed="true">1×</button>
+            <button class="speed-btn" type="button" data-rate="1.5" aria-pressed="false">1.5×</button>
+            <button class="speed-btn" type="button" data-rate="2" aria-pressed="false">2×</button>
+          </div>
+        </div>
+        <p class="stage-hint" id="reviewStageHint">点行号试听该句 · 点画面或按空格播放暂停 · 字幕按成片样式预览</p>
+      </aside>
+      <div class="cue-list" id="cueList"></div>
+      <p class="cue-empty" id="cueEmpty" hidden>没有符合当前筛选条件的字幕</p>
+    </div>
+    <div class="review-actions">
+      <span class="review-stat" id="reviewStat" role="status"></span>
+      <button class="primary-btn" id="confirmBtn">
+        <span class="btn-label">确认出片</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"></path></svg>
+      </button>
+    </div>
+  </section>
+  </div>
+
+  <section class="panel history-panel" id="historyPanel" aria-labelledby="historyTitle">
+    <div class="history-head"><div><span class="section-label">03 / 管理作品</span><h2 id="historyTitle">处理记录 <span id="historyCount">—</span></h2><p id="historySummary">正在加载记录…</p></div><div class="history-tools"><label class="sr-only" for="historySearch">搜索名称或素材</label><input id="historySearch" type="search" placeholder="搜索名称或素材…" maxlength="100" autocomplete="off"><label class="sr-only" for="historyFilter">筛选状态</label><select id="historyFilter"><option value="all">全部状态</option><option value="active">处理中</option><option value="done">已完成</option><option value="review">待校对</option><option value="error">失败 / 中断</option></select><button class="ghost-btn" id="historyRefresh" type="button">刷新</button></div></div>
+    <div class="history-selection"><label><input id="historySelectAll" type="checkbox">选择本页</label><span id="selectionCount" aria-live="polite">未选择记录</span><button class="danger-outline" id="deleteSelectedBtn" type="button" disabled>删除所选</button><button class="text-btn" id="clearSelectionBtn" type="button" hidden>取消选择</button><span class="selection-help">同时清理成片及全部任务产物</span></div>
+    <button class="text-btn clear-filters" id="clearFiltersBtn" type="button" hidden>清除搜索和筛选 ×</button>
+    <div class="history-notice" id="historyNotice" role="status" hidden><span id="historyNoticeText"></span><button class="text-btn" id="historyRetry" type="button">重试</button></div>
+    <div class="history-list" id="historyList" aria-label="处理任务列表"><div class="history-empty">正在加载…</div></div>
+    <div class="history-pagination"><span id="historyPageInfo" aria-live="polite">第 1 页</span><div><label class="page-size">每页 <select id="historyPageSize" aria-label="每页记录数"><option value="10">10 条</option><option value="20">20 条</option><option value="50">50 条</option></select></label><button class="bg-act" id="historyPrev" type="button" disabled>上一页</button><button class="bg-act" id="historyNext" type="button" disabled>下一页</button></div></div>
+  </section>
+
+  <footer class="workspace-footer"><span>视频合成工作台</span><span>素材与成片保存在本机</span></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMessage"></span><button id="toastClose" type="button" aria-label="关闭提示" tabindex="-1">×</button></div>
+</main>
+
+<dialog class="rename-dialog" id="renameDialog" aria-labelledby="renameTitle" aria-describedby="renameDescription">
+  <form id="renameForm">
+    <div class="modal-head"><h2 id="renameTitle">修改下载名称</h2><button class="icon-btn" id="renameClose" type="button" aria-label="关闭修改名称">×</button></div>
+    <p class="dialog-description" id="renameDescription">给这条成片起个容易找到的名字。</p>
+    <label class="field-label" for="renameInput">文件名称</label>
+    <div class="name-input-wrap"><input id="renameInput" name="name" type="text" maxlength="100" autocomplete="off" required aria-describedby="renameHelp renameError"><span>.mp4</span></div>
+    <p class="field-help" id="renameHelp">支持中文，扩展名会自动保留为 .mp4。</p>
+    <p class="field-error" id="renameError" role="alert" hidden></p>
+    <div class="dialog-actions"><button class="ghost-btn" id="renameCancel" type="button">取消</button><button class="primary-btn" id="renameSave" type="submit">保存名称</button></div>
+  </form>
+</dialog>
+
+<dialog class="rename-dialog delete-dialog" id="deleteDialog" aria-labelledby="deleteTitle" aria-describedby="deleteDescription"><form id="deleteForm"><div class="modal-head"><h2 id="deleteTitle">删除记录与全部产物</h2><button class="icon-btn" id="deleteClose" type="button" aria-label="关闭删除">×</button></div><p class="dialog-description" id="deleteDescription">同时删除成片、上传副本、字幕、音轨和缓存，记录也会移除。原始素材保留。</p><ul class="delete-file-list" id="deleteNames"></ul><p class="field-error" id="deleteError" role="alert" hidden></p><div class="dialog-actions"><button class="ghost-btn" id="deleteCancel" type="button">取消</button><button class="danger-btn" id="deleteConfirm" type="submit">删除并清理文件</button></div></form></dialog>
+<dialog class="rename-dialog settings-dialog" id="configModal" aria-labelledby="settingsTitle"><div class="modal-head"><h2 id="settingsTitle">当前合成设置</h2><button class="icon-btn" id="closeModal" type="button" aria-label="关闭设置">×</button></div><div id="configBody" class="settings-grid">正在加载…</div></dialog>
+
+<dialog class="rename-dialog transcript-dialog" id="transcriptDialog" aria-labelledby="transcriptTitle">
+  <div class="modal-head">
+    <div><h2 id="transcriptTitle">字幕核对</h2><p id="transcriptName"></p></div>
+    <button type="button" class="icon-btn" id="transcriptClose" aria-label="关闭字幕核对">×</button>
+  </div>
+  <div class="transcript-body">
+    <div class="transcript-player">
+      <video id="transcriptVideo" controls playsinline preload="metadata" aria-label="逐句核对成片"></video>
+      <p id="transcriptPlayback" role="status"></p>
+      <button id="transcriptMediaRetry" class="bg-act" type="button" hidden>重新加载视频</button>
+    </div>
+    <div class="transcript-lines">
+      <label class="sr-only" for="transcriptSearch">搜索台词</label>
+      <input type="search" id="transcriptSearch" placeholder="搜索台词…" autocomplete="off">
+      <div class="transcript-tools">
+        <span id="transcriptCount" role="status"></span>
+        <label><input type="checkbox" id="transcriptLoop"> 循环本句</label>
+        <button type="button" class="bg-act" id="transcriptExport" title="导出全部参与烧录的字幕" disabled>导出 SRT</button>
+      </div>
+      <div id="transcriptList" aria-label="台词列表"></div>
+      <button type="button" class="bg-act" id="transcriptRetry" hidden>重新读取字幕</button>
+    </div>
+  </div>
+</dialog>
+<script src="/app.js"></script>
+<script src="/transcript.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# 运行环境与依赖
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+vendor/*.whl
+
+# 任务数据与成片
+data/
+
+# 本地 ASR 模型
+asr-model/
+
+# 历史备份
+.backup/
+
+# 系统文件
+.DS_Store
+Thumbs.db
