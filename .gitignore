@@ -8,8 +8,14 @@ vendor/*.whl
 # 任务数据与成片
 data/
 
-# 本地 ASR 模型
+# 本地 ASR 模型（由 bootstrap.py 下载）
 asr-model/
+
+# FFmpeg 二进制（由 bootstrap.py 下载）
+ffmpeg-skill/ffmpeg-bin/
+
+# 部署缓存
+.cache/
 
 # 历史备份
 .backup/

@@ -39,6 +39,25 @@ for directory in (UPLOADS, OUTPUTS):
     directory.mkdir(parents=True, exist_ok=True)
 
 CONFIG: dict[str, Any] = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+
+
+def _resolve_config_path(value: Any) -> Any:
+    """把配置里的相对路径按项目根目录解析，整个目录搬到别的机器也能用。
+
+    绝对路径保持原样，兼容已有安装。
+    """
+    if not isinstance(value, str) or not value.strip():
+        return value
+    path = Path(value)
+    return str(path if path.is_absolute() else (ROOT / path))
+
+
+# skill_dir / 模型 / 默认音乐都可以写相对路径；ffmpeg_path 可选，用于不用内置工具链时覆盖。
+for _key in ("skill_dir", "music_default", "asr_model", "sensevoice_model", "ffmpeg_path"):
+    if _key in CONFIG:
+        CONFIG[_key] = _resolve_config_path(CONFIG[_key])
+del _key
+
 JOB_LOCK = threading.Lock()
 RETENTION = 3600
 STATE_PATH = DATA / "jobs_state.json"
@@ -106,7 +125,8 @@ JOBS: dict[str, dict[str, Any]] = _load_jobs()
 
 SKILL_DIR = Path(CONFIG["skill_dir"])
 RUN_SKILL = SKILL_DIR / "run-skill.py"
-FFMPEG = SKILL_DIR / "ffmpeg-bin" / "ffmpeg.exe"
+# 优先用配置显式指定的 ffmpeg；否则用技能目录里的便携版。
+FFMPEG = Path(CONFIG.get("ffmpeg_path") or (SKILL_DIR / "ffmpeg-bin" / "ffmpeg.exe"))
 
 
 def natural_key(name: str):

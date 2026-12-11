@@ -6,7 +6,7 @@ echo.
 set "PY=%~dp0.venv\Scripts\python.exe"
 if not exist "%PY%" (
     echo [ERROR] Virtual environment not found: %PY%
-    echo Please recreate it with: python -m venv --system-site-packages .venv
+    echo Please run: python bootstrap.py
     pause
     exit /b 1
 )

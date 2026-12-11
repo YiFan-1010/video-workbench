@@ -1,0 +1,15 @@
+# 运行依赖（Python 3.10+）
+fastapi==0.165.2
+uvicorn==0.56.0
+python-multipart==0.0.34
+numpy==2.5.5
+pillow==13.0.0
+
+# 自动识别字幕
+faster-whisper==1.2.1
+sherpa-onnx==2.0.4
+onnxruntime==1.32.0
+
+# 台词对齐与二次校正
+pypinyin==0.9.5
+ffsubsync==0.5.1

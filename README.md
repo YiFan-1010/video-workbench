@@ -4,11 +4,21 @@
 
 ## 启动
 
-双击 `启动工作台.bat`，浏览器会自动打开 `http://127.0.0.1:8765`。
+首次使用先部署（Windows，Python 3.10+，约 600MB 下载）：
 
-关闭时在运行窗口按 `Ctrl+C`，或直接关闭窗口。
+```bat
+python bootstrap.py
+```
 
-**运行环境**：bat 使用项目内的 `.venv` 虚拟环境（Python 3.13，继承系统已装依赖），不依赖系统 PATH 里的 Python。系统 `D:\Python` 是 3.14 且未安装本项目依赖，直接用它启动会报 `ModuleNotFoundError`。`.venv` 若丢失，进入项目目录执行 `python -m venv --system-site-packages .venv` 重建即可。
+脚本会创建 `.venv`、安装依赖、下载 FFmpeg 与两套 ASR 模型，并跑单元测试。完成后双击 `启动工作台.bat`，或执行：
+
+```bat
+.venv\Scripts\python.exe server.py
+```
+
+浏览器打开 `http://127.0.0.1:8765`。关闭时在运行窗口按 `Ctrl+C`，或直接关闭窗口。
+
+部署细节与常见问题见 [DEPLOY.md](DEPLOY.md)；让 AI 智能体自动部署时，先读 [AGENTS.md](AGENTS.md)。
 
 **端口**：固定使用 8765。若提示端口被占用，说明已有一个工作台在运行，直接访问 `http://127.0.0.1:8765` 即可，无需重复启动。
 
